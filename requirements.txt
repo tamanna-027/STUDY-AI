@@ -1,0 +1,14 @@
+#fastapi 
+fastapi
+uvicorn[standard]
+
+#PostgreSQL + SQLAlchemy
+sqlalchemy
+psycopg2-binary
+python-dotenv
+
+#authentication
+passlib[bcrypt]
+bcrypt==4.0.1
+python-jose[cryptography]
+python-multipart

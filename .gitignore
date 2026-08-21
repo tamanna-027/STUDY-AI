@@ -1,0 +1,19 @@
+```gitignore
+# Environment variables and secrets
+.env
+
+# Python virtual environment
+venv/
+__pycache__/
+*.py[cod]
+
+# Next.js
+frontend/node_modules/
+frontend/.next/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+```
