@@ -1,19 +1,31 @@
-```gitignore
+
 # Environment variables and secrets
 .env
+.env.*
+!.env.example
 
-# Python virtual environment
+# Python
 venv/
+.venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+
+# Generated data and media
+backend/chroma_db/
+backend/uploads/
+backend/audio/
+*.db
+*.sqlite
+*.sqlite3
 
 # Next.js
 frontend/node_modules/
 frontend/.next/
+frontend/out/
 
 # Logs
 *.log
 
 # OS files
 .DS_Store
-```

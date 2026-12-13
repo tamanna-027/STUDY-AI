@@ -1,11 +1,17 @@
+
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import { loginUser } from "@/lib/api";
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -13,6 +19,7 @@ export default function LoginPage() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
@@ -23,7 +30,7 @@ export default function LoginPage() {
     }));
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     setError("");
@@ -34,9 +41,35 @@ export default function LoginPage() {
       return;
     }
 
-    console.log("Login data:", formData);
+    try {
+      setLoading(true);
 
-    setSuccess("Login information is ready to be submitted.");
+      const data = await loginUser(
+        formData.email,
+        formData.password
+      );
+
+      if (!data.access_token) {
+        throw new Error("Login succeeded but no access token was returned.");
+      }
+
+      // Store the token for the current browser session
+      sessionStorage.setItem("access_token", data.access_token);
+
+      setSuccess("Login successful! Redirecting...");
+
+      // Navigate to dashboard
+      router.push("/dashboard");
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to login. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -142,22 +175,29 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Error */}
+            {/* Error message */}
             {error && (
-              <div className="rounded-xl border-2 border-[#2C5EAD] bg-[#C4E2F5] px-4 py-3 text-sm font-medium text-[#2C5EAD]">
+              <div
+                role="alert"
+                className="rounded-xl border-2 border-[#2C5EAD] bg-[#C4E2F5] px-4 py-3 text-sm font-medium text-[#2C5EAD]"
+              >
                 {error}
               </div>
             )}
 
-            {/* Success */}
+            {/* Success message */}
             {success && (
-              <div className="rounded-xl border-2 border-[#1591DC] bg-[#C4E2F5] px-4 py-3 text-sm font-medium text-[#2C5EAD]">
+              <div
+                role="status"
+                className="rounded-xl border-2 border-[#1591DC] bg-[#C4E2F5] px-4 py-3 text-sm font-medium text-[#2C5EAD]"
+              >
                 {success}
               </div>
             )}
 
-            <Button type="submit">
-              Sign In
+            {/* Login button */}
+            <Button type="submit" disabled={loading}>
+              {loading ? "Signing in..." : "Sign In"}
             </Button>
 
           </form>
@@ -165,9 +205,12 @@ export default function LoginPage() {
           {/* Register link */}
           <p className="mt-7 text-center text-sm text-gray-500">
             Don't have an account?{" "}
-            <span className="cursor-pointer font-semibold text-[#2C5EAD] hover:text-[#1591DC]">
+            <Link
+              href="/register"
+              className="font-semibold text-[#2C5EAD] hover:text-[#1591DC]"
+            >
               Create account
-            </span>
+            </Link>
           </p>
 
         </div>
