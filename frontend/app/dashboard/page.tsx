@@ -4,6 +4,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getCurrentUser } from "@/lib/api";
+import GeneralChatPanel from "@/components/GeneralChatPanel";
+import PomodoroTimer from "@/components/PomodoroTimer";
 
 type IconName =
   | "dashboard"
@@ -74,9 +76,7 @@ function Icon({
       </>
     ),
     arrow: (
-      <>
-        <path d="M5 12h14M12 5l7 7-7 7" />
-      </>
+      <path d="M5 12h14M12 5l7 7-7 7" />
     ),
     clock: (
       <>
@@ -118,19 +118,14 @@ function StudyLogo() {
         fill="none"
         aria-hidden="true"
       >
-        {/* Main sparkle */}
         <path
           d="M50 3L55 15L67 20L55 25L50 37L45 25L33 20L45 15Z"
           fill="white"
         />
-
-        {/* Small sparkle */}
         <path
           d="M75 12L78 18L84 21L78 24L75 30L72 24L66 21L72 18Z"
           fill="white"
         />
-
-        {/* Open book */}
         <path
           d="M13 43C25 38 39 40 50 49V88C39 78 25 76 13 81V43Z"
           stroke="white"
@@ -217,6 +212,10 @@ export default function DashboardPage() {
   const [userName, setUserName] = useState("Student");
   const [userEmail, setUserEmail] = useState("");
 
+  const [activeView, setActiveView] = useState<
+    "dashboard" | "chat"
+  >("dashboard");
+
   useEffect(() => {
     let isMounted = true;
 
@@ -261,6 +260,25 @@ export default function DashboardPage() {
     });
   }
 
+  function handleNavigation(label: string, target: string) {
+    if (label === "AI Chat") {
+      setActiveView("chat");
+      return;
+    }
+
+    if (label === "Dashboard") {
+      setActiveView("dashboard");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    setActiveView("dashboard");
+
+    setTimeout(() => {
+      scrollToSection(target);
+    }, 50);
+  }
+
   if (isCheckingAuth) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#EAF5F5]">
@@ -281,7 +299,6 @@ export default function DashboardPage() {
         {/* SIDEBAR */}
         <aside className="relative hidden w-[215px] shrink-0 flex-col overflow-hidden bg-[#70C5C7] px-4 py-7 text-white md:flex lg:w-[225px]">
 
-          {/* Logo */}
           <div className="relative z-10 mb-8 border-b border-white/30 pb-6">
             <StudyLogo />
           </div>
@@ -292,30 +309,44 @@ export default function DashboardPage() {
 
           {/* Navigation */}
           <nav className="relative z-10 space-y-2">
-            {navigation.map((item, index) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => scrollToSection(item.target)}
-                className={`group flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left text-sm font-semibold transition-all duration-200 ease-out hover:translate-x-1 hover:-translate-y-0.5 hover:shadow-[0_7px_15px_rgba(38,105,110,0.16)] active:translate-y-0 ${
-                  index === 0
-                    ? "bg-white text-[#398F99] shadow-[0_4px_12px_rgba(38,105,110,0.12)]"
-                    : "text-white hover:bg-white/20 hover:text-white"
-                }`}
-              >
-                <span
-                  className={`transition-transform duration-200 group-hover:scale-110 ${
-                    index === 0 ? "text-[#398F99]" : "text-white"
+            {navigation.map((item) => {
+              const isActive =
+                (activeView === "dashboard" &&
+                  item.label === "Dashboard") ||
+                (activeView === "chat" &&
+                  item.label === "AI Chat");
+
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() =>
+                    handleNavigation(item.label, item.target)
+                  }
+                  className={`group flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left text-sm font-semibold transition-all duration-200 ease-out hover:translate-x-1 hover:-translate-y-0.5 hover:shadow-[0_7px_15px_rgba(38,105,110,0.16)] active:translate-y-0 ${
+                    isActive
+                      ? "bg-white text-[#398F99] shadow-[0_4px_12px_rgba(38,105,110,0.12)]"
+                      : "text-white hover:bg-white/20 hover:text-white"
                   }`}
                 >
-                  <Icon name={item.icon} size={20} />
-                </span>
-                {item.label}
-                {index === 0 && (
-                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#70C5C7]" />
-                )}
-              </button>
-            ))}
+                  <span
+                    className={`transition-transform duration-200 group-hover:scale-110 ${
+                      isActive
+                        ? "text-[#398F99]"
+                        : "text-white"
+                    }`}
+                  >
+                    <Icon name={item.icon} size={20} />
+                  </span>
+
+                  {item.label}
+
+                  {isActive && (
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#70C5C7]" />
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           {/* Bottom sidebar */}
@@ -343,53 +374,57 @@ export default function DashboardPage() {
             </button>
           </div>
 
-          {/* Botanical detail at sidebar bottom */}
           <LeafDecoration className="pointer-events-none absolute -bottom-8 -left-9 h-44 w-44 opacity-35" />
         </aside>
 
         {/* MAIN CONTENT */}
-        <section className="relative min-w-0 flex-1 overflow-hidden">
+        <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
 
-          {/* Header */}
-          <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-7 lg:px-9">
-            <div>
-              <p className="text-sm font-medium text-[#8B9DA9]">
-                Your learning space
-              </p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#203653] sm:text-3xl">
-                Hello, {userName}!
-              </h1>
-              <p className="mt-1 text-sm text-[#8195A6]">
-                Ready to learn something new today?
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-3 rounded-full border border-[#EAF0F1] bg-white px-5 py-3 text-sm text-[#91A2AE] shadow-[0_4px_14px_rgba(40,80,90,0.05)] sm:flex sm:w-[240px] lg:w-[310px]">
-                <Icon name="search" size={19} />
-                <span>Search your notes, videos...</span>
+          {/* Dashboard Header */}
+          {activeView === "dashboard" && (
+            <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-7 lg:px-9">
+              <div>
+                <p className="text-sm font-medium text-[#8B9DA9]">
+                  Your learning space
+                </p>
+                <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#203653] sm:text-3xl">
+                  Hello, {userName}!
+                </h1>
+                <p className="mt-1 text-sm text-[#8195A6]">
+                  Ready to learn something new today?
+                </p>
               </div>
 
-              <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-[#DDF0F0] text-sm font-bold text-[#398F99] shadow-sm">
-                {userName.charAt(0).toUpperCase()}
+              <div className="flex items-center gap-3">
+                <div className="hidden items-center gap-3 rounded-full border border-[#EAF0F1] bg-white px-5 py-3 text-sm text-[#91A2AE] shadow-[0_4px_14px_rgba(40,80,90,0.05)] sm:flex sm:w-[240px] lg:w-[310px]">
+                  <Icon name="search" size={19} />
+                  <span>Search your notes, videos...</span>
+                </div>
+
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-[#DDF0F0] text-sm font-bold text-[#398F99] shadow-sm">
+                  {userName.charAt(0).toUpperCase()}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-full bg-[#70C5C7] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#55AEB5] hover:shadow-md md:hidden"
+                >
+                  Logout
+                </button>
               </div>
+            </header>
+          )}
 
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-full bg-[#70C5C7] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#55AEB5] hover:shadow-md md:hidden"
-              >
-                Logout
-              </button>
-            </div>
-          </header>
-
-          <div className="relative z-10 space-y-5 px-5 pb-10 sm:px-7 lg:px-9">
+          {/* Existing Dashboard Content */}
+          <div
+            className={`relative z-10 space-y-5 px-5 pb-10 sm:px-7 lg:px-9 ${
+              activeView === "chat" ? "hidden" : ""
+            }`}
+          >
 
             {/* HERO CARD */}
             <section className="relative min-h-[260px] overflow-hidden rounded-[25px] bg-[#CDEBED] shadow-[0_5px_18px_rgba(40,100,110,0.04)] sm:min-h-[285px]">
-
-              {/* Decorative small sparkles */}
               <div className="pointer-events-none absolute right-[44%] top-12 h-3 w-3 rotate-45 rounded-sm bg-[#69AFC0]/80" />
               <div className="pointer-events-none absolute right-[41%] top-20 h-2 w-2 rotate-45 rounded-sm bg-[#69AFC0]/60" />
 
@@ -419,7 +454,6 @@ export default function DashboardPage() {
                   </button>
                 </div>
 
-                {/* Main illustration */}
                 <div className="absolute inset-y-0 right-0 flex w-[53%] items-end justify-end">
                   <img
                     src="/study-illustration.png"
@@ -599,7 +633,13 @@ export default function DashboardPage() {
             </section>
           </div>
 
-          {/* Bottom-right botanical detail */}
+          {/* AI CHAT PANEL */}
+          {activeView === "chat" && (
+            <div className="relative z-10 min-h-0 flex-1 px-4 pb-4 sm:px-6 lg:px-7">
+              <GeneralChatPanel />
+            </div>
+          )}
+
           <LeafDecoration className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-48 opacity-30" />
         </section>
 
@@ -630,22 +670,33 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Decorative study card */}
-          <section className="relative flex min-h-[280px] flex-1 flex-col overflow-hidden rounded-[25px] bg-[#E5F3F3] p-5">
-            <div className="relative z-10 flex items-center gap-2 text-[#398F99]">
-              <Icon name="book" size={20} />
+          {/* AI Mascot Card */}
+          <section className="group relative flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-b from-[#F5FCFC] via-[#EAF7F5] to-[#E0F2EF] p-5 shadow-[0_6px_22px_rgba(40,100,110,0.08)]">
+
+            <div className="relative z-10 flex items-center gap-2 text-[#299FA2]">
+              <Icon name="book" size={21} />
               <h3 className="font-bold">Study AI</h3>
             </div>
 
-            <div className="relative z-10 mt-5 flex flex-1 items-center justify-center">
+            <span className="absolute right-6 top-[35%] text-xl text-[#F6C85F]">
+              ✦
+            </span>
+
+            <div className="pointer-events-none absolute bottom-12 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-[#C8EAE1]/50 blur-3xl" />
+
+<PomodoroTimer />
+
+
+            <div className="relative z-10 mt-auto flex flex-1 items-end justify-center pb-2">
               <img
-                src="/study-illustration.png"
-                alt="Study illustration"
-                className="w-full max-w-[220px] object-contain"
+                src="/study-mascot.png"
+                alt="Study AI cat mascot sitting on books"
+                className="w-full max-w-[230px] object-contain transition-transform duration-500 group-hover:scale-105"
               />
             </div>
 
-            <LeafDecoration className="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 opacity-35" />
+            <LeafDecoration className="pointer-events-none absolute -bottom-7 -right-8 h-36 w-36 opacity-40" />
+            <LeafDecoration className="pointer-events-none absolute bottom-0 -left-12 h-28 w-28 rotate-[-35deg] opacity-25" />
           </section>
         </aside>
       </div>

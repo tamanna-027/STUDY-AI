@@ -109,3 +109,23 @@ export async function deleteVideo(videoId: string) {
 
   return handleResponse(response);
 }
+
+
+export async function sendGeneralMessage(
+  question: string,
+  conversationHistory: { role: "user" | "assistant"; content: string }[] = []
+) {
+  const response = await fetch(`${API_BASE_URL}/chat/general`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({
+      question,
+      conversation_history: conversationHistory,
+    }),
+  });
+
+  return handleResponse(response);
+}
